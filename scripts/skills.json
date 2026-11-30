@@ -1,0 +1,290 @@
+{
+  "marketmage": {
+    "runs": [],
+    "pricesOnly": [
+      "amazon-bestsellers-tracker",
+      "tiktok-shop-sales-tracker",
+      "google-trends-scraper",
+      "marketplace-search-scanner",
+      "supplier-price-finder",
+      "aliexpress-scraper",
+      "amazon-product-scraper",
+      "watch-digest",
+      "marketmage-notebook",
+      "ad-library-monitor"
+    ],
+    "judgement": true,
+    "caps": [
+      "- **The guided session (steps 1 to 3, one yes), by lens (`shared/first-use.md`, \"The approval line, per lens\"), estimate said and spending limit (never said):** off Amazon without dropship about USD 0.55, limit USD 0.83 (the account's first run about USD 0.45, limit USD 0.68); on Amazon about USD 0.51, limit USD 0.77; dropship on Amazon about USD 0.55 (about USD 0.57 on the free plan), limit USD 0.86; Etsy or eBay about USD 0.84 with dropship or USD 0.80 for print on demand (about USD 1.29 and 1.23 on the free plan), limits USD 1.94 and USD 1.85; dropship through ads about USD 0.64 (about USD 0.72 on the free plan), limit USD 1.08.",
+      "- The welcome itself runs nothing: its one cost line names no figure beyond Apify's free USD 5 a month."
+    ]
+  },
+  "find-products": {
+    "runs": [
+      "amazon-bestsellers-tracker",
+      "tiktok-shop-sales-tracker",
+      "google-trends-scraper",
+      "marketplace-search-scanner",
+      "watch-digest",
+      "ad-library-monitor",
+      "shopify-store-scraper",
+      "amazon-product-scraper",
+      "supplier-price-finder",
+      "aliexpress-scraper",
+      "reviews-monitor"
+    ],
+    "pricesOnly": [
+      "marketmage-notebook"
+    ],
+    "judgement": true,
+    "caps": [
+      "- **This skill, by channel (`SKILL.md`, step 1c), estimate said and spending limit (never said):** the general blend about USD 0.25 with the chart's changes, limit USD 0.40; Amazon (chart, competition check on 5, Trends) about USD 0.21, limit USD 0.36; dropship or an own store with ads (TikTok, the lasting Meta ads, AliExpress on 5 with their product pages, Trends) about USD 0.20 (about USD 0.26 on the free plan), limit USD 0.41; Etsy or eBay (the niche read, Trends) about USD 0.20 (about USD 0.36 on the free plan), limit USD 0.54; makers (Trends, their marketplace on 3) about USD 0.29 (about USD 0.52 on the free plan), limit USD 0.78.",
+      "- The rest of the limit is split across the runs in proportion to their high ends (only a run with a floor, \"Floors\" above, gets its floor first; the AliExpress read has none): dropship with ads, limit USD 0.41, split by the free-plan high ends: AliExpress on 5 USD 0.15 (0.096 on the free plan, 0.063 on paid plans), TikTok 0.10, the Meta ads 0.15 and Trends 0.01; a budget the user gave is the limit when it is lower. Watches: their monthly estimate and their own Max cost per run (`find-products-watches.md`)."
+    ]
+  },
+  "validate": {
+    "runs": [
+      "amazon-product-scraper",
+      "tiktok-shop-sales-tracker",
+      "google-trends-scraper",
+      "marketplace-search-scanner",
+      "supplier-price-finder",
+      "aliexpress-scraper",
+      "reviews-monitor",
+      "ad-library-monitor",
+      "shopify-store-scraper"
+    ],
+    "pricesOnly": [
+      "marketmage-notebook"
+    ],
+    "judgement": true,
+    "caps": [
+      "- **This skill, estimate said and spending limit (never said):** the standard check about USD 0.14 in the US (USD 0.11 elsewhere), limit USD 0.29 (USD 0.26). With the AliExpress read (`aliexpress-scraper`, the top 3 with their product pages, about USD 0.013) about USD 0.15 (about USD 0.16 on the free plan), limit USD 0.31; with where they'd compete too about USD 0.20 (about USD 0.21 on the free plan), limit USD 0.36; the Maker lens about USD 0.22 (about USD 0.31 on the free plan), limit USD 0.47.",
+      "- The runs share the check's limit in proportion to their high ends (a run with a floor, \"Floors\" above, gets it first; the AliExpress read has none); a budget the user gave (\"up to 30 cents\") is the limit when it is lower."
+    ]
+  },
+  "complaint-brief": {
+    "runs": [
+      "amazon-product-scraper",
+      "supplier-price-finder",
+      "reviews-monitor"
+    ],
+    "pricesOnly": [],
+    "judgement": true,
+    "caps": [
+      "- **This skill:** both rounds (3 leaders' reviews on Amazon UK and Germany, plus factory offers) about USD 0.20, spending limit USD 0.35 (never said), each run's cap its share of it."
+    ]
+  },
+  "spy-store": {
+    "runs": [
+      "shopify-store-scraper",
+      "tech-stack-detector",
+      "any-store-product-monitor",
+      "promotions-monitor",
+      "listing-quality-checker",
+      "amazon-product-scraper"
+    ],
+    "pricesOnly": [],
+    "caps": [
+      "- **This skill:** the full profile (tech + 100 products + promotions, several runs) about USD 0.15, spending limit USD 0.30 (never said), the runs' caps sharing it."
+    ]
+  },
+  "price-check": {
+    "runs": [
+      "barcode-price-checker",
+      "any-store-product-monitor",
+      "amazon-product-scraper"
+    ],
+    "pricesOnly": [],
+    "caps": [
+      "- **This skill:** most checks are USD 0.05 or less and run with no line said (cap max(1.5 × the high end, the high end + USD 0.15)). Above that, e.g. 20 new barcodes at about USD 0.016 each: about USD 0.32, spending limit USD 0.48 (never said)."
+    ]
+  },
+  "price-watch": {
+    "runs": [
+      "watch-digest"
+    ],
+    "pricesOnly": [
+      "any-store-product-monitor",
+      "amazon-product-scraper",
+      "shopify-store-scraper"
+    ],
+    "caps": [
+      "- **This skill:** a watch: its monthly estimate and its own Max cost per run (`shared/watchlists.md`); a one-off read before it follows `price-check`."
+    ]
+  },
+  "map-watch": {
+    "runs": [
+      "barcode-price-checker",
+      "amazon-product-scraper"
+    ],
+    "pricesOnly": [],
+    "caps": [
+      "- **This skill:** a first MAP check of 20 barcodes about USD 0.30, spending limit USD 0.45 (never said).",
+      "- **Watches:** their monthly estimate and their own Max cost per run."
+    ]
+  },
+  "rank-watch": {
+    "runs": [
+      "watch-digest",
+      "amazon-keyword-rank-tracker",
+      "amazon-product-scraper"
+    ],
+    "pricesOnly": [],
+    "caps": [
+      "- **This skill:** one keyword at page 1 up to about USD 0.025, no yes needed, cap USD 0.18; 10 keywords about USD 0.25, spending limit USD 0.40; one keyword at `maxResults: 144` about USD 0.073, spending limit USD 0.23 (limits never said).",
+      "- **Watches:** their monthly estimate and their own Max cost per run."
+    ]
+  },
+  "reviews-watch": {
+    "runs": [
+      "reviews-monitor",
+      "watch-digest",
+      "amazon-product-scraper"
+    ],
+    "pricesOnly": [],
+    "caps": [
+      "- **This skill:** 4 product pages and 2 ASINs at 20 reviews about USD 0.07, spending limit USD 0.22 (never said); Trustpilot businesses about USD 0.076 each at 20 reviews (free plan higher: quote its figure).",
+      "- **Watches:** their monthly estimate and their own Max cost per run."
+    ]
+  },
+  "gaps": {
+    "runs": [
+      "catalog-matcher",
+      "shopify-store-scraper",
+      "any-store-product-monitor",
+      "amazon-product-scraper"
+    ],
+    "pricesOnly": [
+      "marketmage-notebook"
+    ],
+    "judgement": true,
+    "caps": [
+      "- **This skill:** three 250-product Shopify catalogues read and matched about USD 0.90, spending limit USD 1.35 (never said); each run's cap is its share of the limit, so the match run (high end about USD 0.29) gets about USD 0.44 and isn't stopped part-way through its pairs."
+    ]
+  },
+  "promo-watch": {
+    "runs": [
+      "promotions-monitor",
+      "watch-digest"
+    ],
+    "pricesOnly": [],
+    "caps": [
+      "- **This skill:** a one-off read of 5 stores about USD 0.35, spending limit USD 0.53 (never said).",
+      "- **Watches:** their monthly estimate and their own Max cost per run."
+    ]
+  },
+  "market-scan": {
+    "runs": [
+      "marketplace-search-scanner",
+      "watch-digest",
+      "amazon-product-scraper"
+    ],
+    "pricesOnly": [
+      "marketmage-notebook"
+    ],
+    "judgement": true,
+    "caps": [
+      "- **This skill:** one keyword on Amazon US (summary) and eBay at 24 results about USD 0.12 (about USD 0.20 on the free plan), spending limit USD 0.35; 8 keywords on eBay about USD 0.71 (about USD 1.21 on the free plan), spending limit USD 1.82 (limits never said). The cap is never under the high end plus USD 0.02 a keyword per service marketplace.",
+      "- **Watches:** their monthly estimate and their own Max cost per run."
+    ]
+  },
+  "suppliers": {
+    "runs": [
+      "supplier-price-finder",
+      "aliexpress-scraper"
+    ],
+    "pricesOnly": [
+      "marketmage-notebook"
+    ],
+    "judgement": true,
+    "caps": [
+      "- **This skill:** 3 ideas on Made-in-China plus AliExpress's top 3 each with their product pages (`aliexpress-scraper`, never more than 3) about USD 0.11 (about USD 0.13 on the free plan), spending limit USD 0.28; the single-unit check on 3 ideas (AliExpress's top 3 each, with their product pages) about USD 0.04 (about USD 0.06 on the free plan), spending limit USD 0.21; one idea on Made-in-China alone (about USD 0.025) or the single-unit check on one idea (about USD 0.013, USD 0.02 on the free plan) needs no yes (limits never said).",
+      "- **Floor:** a `supplier-price-finder` cap always leaves USD 0.02 per idea per Alibaba source above the high end: the actor reserves it before each search, and a cap near the estimate stopped a read after 1 of 7 ideas. When the formula gives less, the floor is the limit. The AliExpress read reserves nothing: its cap is the formula's."
+    ]
+  },
+  "ads-watch": {
+    "runs": [
+      "ad-library-monitor",
+      "watch-digest",
+      "shopify-store-scraper"
+    ],
+    "pricesOnly": [],
+    "caps": [
+      "- **This skill:** a one-off ads read of 2 brands on Google, Meta and TikTok at 30 ads: about USD 0.32 (about USD 0.36 on the free plan), spending limit USD 0.54. Proven small advertisers (steps 1 and 3, two runs): about USD 0.11 (about USD 0.13 on the free plan), spending limit USD 0.28, split about USD 0.19 and 0.09 (limits never said).",
+      "- **Watches:** their monthly estimate and their own Max cost per run, as this skill and `shared/watchlists.md` set out."
+    ]
+  },
+  "listing-audit": {
+    "runs": [
+      "listing-quality-checker"
+    ],
+    "pricesOnly": [],
+    "caps": [
+      "- **This skill:** up to about 10 pages runs with no line said (cap max(1.5 × the high end, the high end + USD 0.15)); 20 pages about USD 0.10, spending limit USD 0.25 (never said).",
+      "- **Watches:** their monthly estimate and their own Max cost per run."
+    ]
+  },
+  "watchlists": {
+    "runs": [],
+    "pricesOnly": [
+      "watch-digest",
+      "barcode-price-checker",
+      "amazon-keyword-rank-tracker",
+      "any-store-product-monitor",
+      "amazon-product-scraper",
+      "shopify-store-scraper",
+      "reviews-monitor",
+      "promotions-monitor",
+      "marketplace-search-scanner",
+      "ad-library-monitor",
+      "listing-quality-checker",
+      "supplier-price-finder",
+      "tiktok-shop-sales-tracker",
+      "amazon-bestsellers-tracker",
+      "catalog-matcher"
+    ],
+    "caps": [
+      "- **This skill:** watches use their monthly estimate and their own Max cost per run (`shared/watchlists.md`); listing, pausing and reading them costs nothing."
+    ]
+  },
+  "launch-plan": {
+    "runs": [
+      "amazon-product-scraper",
+      "marketplace-search-scanner",
+      "supplier-price-finder",
+      "aliexpress-scraper",
+      "reviews-monitor",
+      "watch-digest"
+    ],
+    "pricesOnly": [
+      "amazon-keyword-rank-tracker",
+      "marketmage-notebook"
+    ],
+    "judgement": true,
+    "caps": [
+      "- **This skill:** steps 1 and 2 (suppliers at the first-order quantity and the leaders' complaints) as one approval line, \"This costs about USD <total>, occasionally a little more if I need to dig deeper to answer you\", the spending limit max(1.5 × the total, the total + USD 0.15), never said. The launch watch keeps its monthly estimate and its own Max cost per run (`launch-plan-more.md`)."
+    ]
+  },
+  "notebook": {
+    "runs": [
+      "marketmage-notebook"
+    ],
+    "pricesOnly": [],
+    "caps": [
+      "- **This skill:** each notebook call is capped at USD 0.01 and needs no yes once the user has opted in."
+    ]
+  },
+  "briefing": {
+    "runs": [
+      "marketmage-notebook"
+    ],
+    "pricesOnly": [
+      "watch-digest"
+    ],
+    "judgement": true,
+    "caps": [
+      "- **This skill:** reading watches' digests starts no run; the notebook read is capped at USD 0.01. Watches use their monthly estimate and their own Max cost per run."
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+name: release
+# Publishes marketmage.zip as a GitHub Release whenever plugin.json's version
+# has no v<version> tag yet. The asset name stays marketmage.zip, so
+# https://github.com/MarketMage/marketmage-plugins/releases/latest/download/marketmage.zip
+# always serves the newest version.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Only main is released, also when the workflow is run by hand from another branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The same checks as check.yml, so a commit that fails them is never published.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml==6.0.2
+      - run: python3 scripts/check.py
+      - run: python3 scripts/sync-references.py --check
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("marketmage/.claude-plugin/plugin.json"))["version"])')
+          if [ -z "$version" ]; then echo "plugin.json has no version" >&2; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # --exit-code: 0 when the tag exists, 2 when it doesn't; anything else is a git error.
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            echo "Tag v$version exists already: nothing to release."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif [ "$code" -eq 2 ]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "git ls-remote failed (exit $code)" >&2; exit 1
+          fi
+
+      - name: Build marketmage.zip
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          # The folder's contents go at the zip's top level, so
+          # .claude-plugin/plugin.json sits at the root, as Upload plugin needs.
+          cd marketmage
+          zip -r -X -q ../marketmage.zip . -x '*.DS_Store' '*Thumbs.db' '*desktop.ini' '__MACOSX/*'
+          cd ..
+          unzip -l marketmage.zip | grep -q ' \.claude-plugin/plugin\.json$'
+          files=$(unzip -Z1 marketmage.zip | grep -vc '/$')
+          echo "Files: $files"
+          # claude.ai's upload takes at most 512 files.
+          if [ "$files" -gt 512 ]; then echo "marketmage.zip has $files files; the limit is 512" >&2; exit 1; fi
+          ls -l marketmage.zip
+
+      - name: Publish the release
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cat > notes.md <<NOTES
+          MarketMage $VERSION.
+
+          **Install from the zip:** download \`marketmage.zip\` below. On claude.ai or in the Claude desktop app, open **Customize → Plugins**, click **Add → Upload plugin** and pick the file. Uploading over an earlier version keeps your Apify connection.
+
+          **Or add the repository** (it can sync automatically once you grant the Claude GitHub App access): **Add → Add marketplace → Add from a repository**, \`MarketMage/marketmage-plugins\`. In Claude Code: \`/plugin marketplace add MarketMage/marketmage-plugins\`, then \`/plugin install marketmage@marketmage\`.
+
+          Step-by-step guide: https://marketmage.io/download/
+          NOTES
+          gh release create "v$VERSION" marketmage.zip \
+            --target "$GITHUB_SHA" \
+            --title "MarketMage $VERSION" \
+            --notes-file notes.md
+          # gh marks the release Latest by itself when it is the highest version, so an older
+          # version re-released never takes over the latest download link.
