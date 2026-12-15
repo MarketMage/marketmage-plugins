@@ -201,6 +201,44 @@ def main() -> None:
     pending = json.loads(PENDING.read_text()) if PENDING.exists() else {}
     before = json.dumps(pending, sort_keys=True)
     refresh = '--refresh-pending' in sys.argv
+    # One price file for all skills (shared/prices.md): the rules and each actor's table once, instead of a
+    # copy in every skill's costs.md (20 copies were 128 KB of the plugin; 0.4.33). A skill's costs.md keeps
+    # only its own estimates and names its actors.
+    every = sorted({n for spec in SKILLS.values() for n in spec['runs'] + spec['pricesOnly']})
+    for name in every:
+        cache[name] = actor(name, pending, refresh)
+    now = utcnow()
+    prices_head = [
+            '# Prices',
+            '',
+            'Every actor\'s Store pricing, in one file for all skills (each skill\'s own estimates are in its `costs.md`) (regenerate with `scripts/sync-references.py`; CI fails when it is out of date).',
+            'Estimate with the Bronze column: the paid-plan price (Silver and Gold pay less), so no paid-plan user pays more than you said.',
+            'Where the Free column differs, free-plan users pay that price: at the approval, quote its figure too, in the same line ("This costs about USD 0.09 (about USD 0.17 on Apify\'s free plan), at most USD 0.32"), so they never pay more than you said either. These prices are for that one approval line before a yes (`running.md`, "Before any run"), never for cost lines elsewhere.',
+            'Every run also has a start event of $0.00005 per GB of memory.',
+            '',
+            '## Estimate and spending limit',
+            '',
+            'The approval line gives the estimate and the most it can cost: "This costs about USD 0.35, at most USD 0.53." The "at most" figure is the spending limit below, always said (`running.md`, "Before any run", items 4 to 6).',
+            '- **The estimate:** the counted worst case of what is planned (its high end), each event at its Bronze price × the count the input can return (change events included where the read repeats one this account made). Item 5\'s USD 0.25 bound for a go-ahead in the message compares the estimate, never the spending limit.',
+            '- **The spending limit (said as "at most"):** max(1.5 × the estimate, the estimate + USD 0.15), from the estimate as said at the approval (the free-plan figure when higher), rounded up to the cent (said USD 0.17: limit USD 0.32); never above a budget or allowance the user gave. One run\'s `maxTotalChargeUsd` is the limit; several runs on one yes: each floored run gets its floor first (below), and the rest is split across the others in proportion to their high ends; when the floors together come to more than the limit, the limit is raised to their sum. It sits above the estimate so a job finishes instead of stopping part-way (owner\'s rule of 9 Nov 2026: a supplier read capped near its estimate stopped after 1 of 7 ideas). It is said at every approval: users are told the most a run can cost them.',
+            '- **Floors** (per-search reserves the actor holds before it starts; a cap under one stops a read part-way): `supplier-price-finder`, its high end + USD 0.02 per idea per Alibaba source (AliExpress is read with `aliexpress-scraper`, which reserves nothing ahead, so its cap is the formula\'s share with no floor); `marketplace-search-scanner`, its high end + USD 0.02 per keyword per service marketplace (eBay, Etsy, Walmart, Target, Best Buy, Home Depot, Lowe\'s).',
+            '- **No yes needed** (estimate USD 0.05 or less): no line is said; the cap follows the same formula from the run\'s own high end.',
+            '- **Watches** keep their monthly estimate and their own Max cost per run (`watchlists.md`); this limit is for one-off checks.',
+        '',
+        '## Prices',
+        '',
+    ]
+
+    def render_prices(as_of: datetime.datetime) -> str:
+        return '\n'.join(prices_head + [x for name in every for x in (table(name, cache[name], as_of), '')])
+
+    prices = SHARED / 'prices.md'
+    if check:
+        have = prices.read_text() if prices.exists() else None
+        if have is None or all(have != render_prices(t) for t in check_times([cache[n] for n in every], now)):
+            stale.append('scripts/shared/prices.md')
+    else:
+        prices.write_text(render_prices(now))
     # The shared references ship once, in the plugin's shared/ folder: 20 copies (one per skill) made
     # the plugin about 7 MB in 473 files (0.4.28); one copy keeps it small.
     shipped = PLUGIN / 'shared'
@@ -228,37 +266,21 @@ def main() -> None:
                     stale.append(f'{PLUGIN.name}/skills/{skill}/references/{name} (a copy of shared/{name})')
                 else:
                     (refs / name).unlink()
-        parts = [
+        own = '\n'.join([
             '# Costs',
             '',
-            'From the actors\' Store pricing (regenerate with `scripts/sync-references.py`; CI fails when it is out of date).',
-            'Estimate with the Bronze column: the paid-plan price (Silver and Gold pay less), so no paid-plan user pays more than you said.',
-            'Where the Free column differs, free-plan users pay that price: at the approval, quote its figure too, in the same line ("This costs about USD 0.09 (about USD 0.17 on Apify\'s free plan), at most USD 0.32"), so they never pay more than you said either. These prices are for that one approval line before a yes (`shared/running.md`, "Before any run"), never for cost lines elsewhere.',
-            'Every run also has a start event of $0.00005 per GB of memory.',
+            'The rules (the estimate, the spending limit, floors) and every actor\'s prices: `shared/prices.md`. '
+            'This skill\'s actors: ' + ', '.join(f'`cleanpull/{n}`' for n in actors) + '.',
             '',
-            '## Estimate and spending limit',
+            '## This skill\'s estimates',
             '',
-            'The approval line gives the estimate and the most it can cost: "This costs about USD 0.35, at most USD 0.53." The "at most" figure is the spending limit below, always said (`shared/running.md`, "Before any run", items 4 to 6).',
-            '- **The estimate:** the counted worst case of what is planned (its high end), each event at its Bronze price × the count the input can return (change events included where the read repeats one this account made). Item 5\'s USD 0.25 bound for a go-ahead in the message compares the estimate, never the spending limit.',
-            '- **The spending limit (said as "at most"):** max(1.5 × the estimate, the estimate + USD 0.15), from the estimate as said at the approval (the free-plan figure when higher), rounded up to the cent (said USD 0.17: limit USD 0.32); never above a budget or allowance the user gave. One run\'s `maxTotalChargeUsd` is the limit; several runs on one yes: each floored run gets its floor first (below), and the rest is split across the others in proportion to their high ends; when the floors together come to more than the limit, the limit is raised to their sum. It sits above the estimate so a job finishes instead of stopping part-way (owner\'s rule of 9 Nov 2026: a supplier read capped near its estimate stopped after 1 of 7 ideas). It is said at every approval: users are told the most a run can cost them.',
-            '- **Floors** (per-search reserves the actor holds before it starts; a cap under one stops a read part-way): `supplier-price-finder`, its high end + USD 0.02 per idea per Alibaba source (AliExpress is read with `aliexpress-scraper`, which reserves nothing ahead, so its cap is the formula\'s share with no floor); `marketplace-search-scanner`, its high end + USD 0.02 per keyword per service marketplace (eBay, Etsy, Walmart, Target, Best Buy, Home Depot, Lowe\'s).',
-            '- **No yes needed** (estimate USD 0.05 or less): no line is said; the cap follows the same formula from the run\'s own high end.',
-            '- **Watches** keep their monthly estimate and their own Max cost per run (`shared/watchlists.md`); this limit is for one-off checks.',
-        ] + ([''] + spec['caps'] if spec.get('caps') else []) + ['', '## Prices', '']
-        for name in actors:
-            if name not in cache:
-                cache[name] = actor(name, pending, refresh)
-        now = utcnow()
-
-        def render(as_of: datetime.datetime) -> str:
-            return '\n'.join(parts + [x for name in actors for x in (table(name, cache[name], as_of), '')])
-
+        ] + spec.get('caps', [])) + '\n'
         if check:
             have = (refs / 'costs.md').read_text() if (refs / 'costs.md').exists() else None
-            if have is None or all(have != render(t) for t in check_times([cache[n] for n in actors], now)):
+            if have != own:
                 stale.append(f'{PLUGIN.name}/skills/{skill}/references/costs.md')
         else:
-            (refs / 'costs.md').write_text(render(now))
+            (refs / 'costs.md').write_text(own)
             print(skill, ', '.join(actors))
     # /marketmage (claude.ai) and /marketmage:marketmage (Claude Code) are the marketmage skill itself (a
     # skill answers to /<skill> on claude.ai and /<plugin>:<skill> in Claude Code). There is no command of

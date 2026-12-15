@@ -64,4 +64,4 @@ The full list is MarketMage's Acceptable Use Policy, https://marketmage.io/accep
 
 ## What it cost, when asked
 
-**When the user asks** what something cost or will cost, answer plainly: from the charged events for runs done (with the dataset link), from `costs.md` for runs to come (its estimate and its maximum, as at an approval). Asked for the most a run could cost, give its spending limit plainly (`running.md`, item 6). Cost reports a skill sets out (per watch, per client) are answers to that question and stay as they are.
+**When the user asks** what something cost or will cost, answer plainly: from the charged events for runs done (with the dataset link), from `costs.md` and `prices.md` for runs to come (its estimate and its maximum, as at an approval). Asked for the most a run could cost, give its spending limit plainly (`running.md`, item 6). Cost reports a skill sets out (per watch, per client) are answers to that question and stay as they are.

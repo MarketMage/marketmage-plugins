@@ -20,7 +20,7 @@ A watchlist is one saved Apify task and one schedule that runs it.
 
 Watch Digest is the default because it makes one digest a run, which the `briefing` and `watchlists` skills read in Claude; one Watch Digest task may mix kinds (for example prices and reviews), named for its main kind. Listing Quality Checker, Barcode Price Checker and Catalog Matcher make no digest: their results stay in the run's dataset in Apify, and the `watchlists` skill reads them.
 
-The user owns both in their own Apify account and pays for each run at the prices in `costs.md`.
+The user owns both in their own Apify account and pays for each run at the prices in `prices.md`.
 
 **One request, one digest.** When one request covers several kinds for the same stores, brands or products (for example a "competitor watch": their prices, promotions and launches, and ads), offer them as **one Watch Digest task**, named for its main kind, instead of a task per kind: one schedule, one digest per run, one monthly figure, and one digest fee (USD 0.005 a run) instead of one per task. Its input carries each kind's lists (`productUrls` or `shopifyStores`, `promotionStores`, `adAdvertisers`…). With ads in it, always pass `adPlatforms` (it includes TikTok by default), leaving TikTok out when the user's market is outside the EU, the UK and Switzerland. Quote it as one figure: each kind's per-run formula from its skill, with the digest fee counted once; its `maxRunCostUsd` adds each kind's room (step 3). Offer separate tasks only when the user wants different cadences (prices daily, ads weekly). MAP, listing-health and undercut watches run on their own actors and stay separate tasks.
 
