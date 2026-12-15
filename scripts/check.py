@@ -257,12 +257,13 @@ if url.scheme != 'https':
     fail(f'{SHIP}/.mcp.json: the URL must be https')
 tools = set(parse_qs(url.query).get('tools', [''])[0].split(','))
 # No per-actor tools: Apify's per-actor tools take no spending cap (maxTotalChargeUsd), so call-actor,
-# which carries it, is the only way the plugin starts a run. call-actor resolves any actor by name
+# which carries it, is how the plugin starts a run (call-actor-task too, for a saved watch: it takes the
+# same callOptions cap). call-actor resolves any actor by name
 # and validates the input against the actor's own input schema, so nothing else is needed.
 ALLOWED = {
     'call-actor', 'get-actor-run', 'get-actor-run-list', 'get-dataset-items',
     'get-key-value-store-record', 'abort-actor-run',
-    'create-actor-task', 'get-actor-task', 'update-actor-task',
+    'call-actor-task', 'create-actor-task', 'get-actor-task', 'update-actor-task',
     'create-schedule', 'get-schedule', 'update-schedule',
     'apify-api-read',
 }

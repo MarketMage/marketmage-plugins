@@ -74,7 +74,7 @@ Follow `shared/watchlists.md`, "Creating one":
 
   No channel fields.
 - **Same-day marketplace pages:** Walmart, Target, Best Buy, eBay and Etsy product pages that `price-check` read in this conversation today (rows returned: a run whose status message starts `Done:` with N above 0 counts only for a page the message names, or whose row was read; a page left out under `More in the dataset.` is read again) are not read again now (about USD 0.0045 a page and USD 0.015 a marketplace saved): the first scheduled run records their baseline (no changes for them that run). Say so in one plain sentence instead of paying for another read now, for example "The first scheduled check records these pages' prices, so their first change report comes with the check after it; today's prices are the ones you just saw." Run the baseline below with the other items only (that run's input without those pages; the task keeps them all), and skip it when nothing else is left. The task's `maxRunCostUsd`, with its room for these pages, already covers their first read. Every other item gets the baseline run.
-- **Baseline run:** `call-actor` on `cleanpull/watch-digest` with the same input and a cap of about 1.5× the first-run estimate.
+- **Baseline run:** `call-actor-task` on the new task (its `taskId`, `waitSecs: 45`) with `callOptions.maxTotalChargeUsd` at about 1.5× the first-run estimate (`shared/watchlists.md`, step 4).
   - Poll until it's done.
   - Read `DIGEST.md` and the `digest` row (`watchers`, `baselineItems`).
   - Report how many items are now watched, and any watcher that failed, with its reason.
