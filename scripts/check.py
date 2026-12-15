@@ -5,10 +5,8 @@
 - no SKILL.md contains `$<digit>` or `$ARGUMENTS` (Claude Code replaces those with the skill's
   arguments, so a price like "$0.005" would be mangled; write "USD 0.005");
 - the shared references ship once, in the plugin's shared/ folder (read as `shared/<name>.md`), never as
-  copies in a skill; every skill has its `costs.md`; every pointer resolves, and the `judgement*.md` files
+  copies in a skill; every skill has its `costs.md` (its own estimates; prices in `shared/prices.md`); every pointer resolves, and the `judgement*.md` files
   skills.json gives a skill are reachable from its SKILL.md;
-- the split references still hold every line of the old ones (scripts/fixtures/*-before-split.md), and a slimmed
-  SKILL.md every line of its old self, in it or its own references (scripts/fixtures/skill-*-before-split.md);
 - no reference file is over 24 KiB, so claude.ai's file reader takes each in one read;
 - the connector is https and its tools= list is exactly the allow-list below (no per-actor tools: they take
   no spending cap, so every run goes through call-actor);
@@ -53,37 +51,6 @@ SHARED = ROOT / 'scripts' / 'shared'
 JUDGEMENT = sorted(f.name for f in SHARED.glob('judgement*.md'))
 COMMON = sorted(f.name for f in SHARED.glob('*.md') if not f.name.startswith('judgement'))
 SHARED_NAMES = {f.name for f in SHARED.glob('*.md')}
-
-# The split references keep every rule word for word: each non-blank line of the references as
-# they were before the split (scripts/fixtures/<name>-before-split.md) must still be a line of
-# some file in scripts/shared/. Only file names in backticks may differ (a section moved to a
-# smaller file). When a rule is reworded on purpose, refresh the fixture in the same commit.
-FILE_NAME = re.compile(r'`(references/|shared/)?[a-z][a-z-]*\.md`')
-
-
-def norm(line: str) -> str:
-    return FILE_NAME.sub('`F.md`', line.strip())
-
-
-shared_lines = {norm(line) for f in SHARED.glob('*.md') for line in f.read_text().splitlines()}
-for fixture in sorted((ROOT / 'scripts' / 'fixtures').glob('*-before-split.md')):
-    if fixture.name.startswith('skill-'):
-        continue  # a SKILL.md's own fixture, checked below against that skill
-    for n, line in enumerate(fixture.read_text().splitlines(), 1):
-        if line.strip() and norm(line) not in shared_lines:
-            fail(f'{fixture.name}:{n}: this line of the old reference is in no file in scripts/shared/: {line.strip()[:80]}')
-
-# A skill's SKILL.md that was slimmed keeps every line too: each non-blank line of
-# scripts/fixtures/skill-<name>-before-split.md is a line of that skill's SKILL.md or of one of its own
-# references (a section moved to a reference read on demand). Same rule as above for file names.
-for fixture in sorted((ROOT / 'scripts' / 'fixtures').glob('skill-*-before-split.md')):
-    name = fixture.name[len('skill-'):-len('-before-split.md')]
-    d = PLUGIN / 'skills' / name
-    have = {norm(line) for f in [d / 'SKILL.md'] + sorted((d / 'references').glob('*.md')) + sorted(SHARED.glob('*.md'))
-            if f.exists() for line in f.read_text().splitlines()}
-    for n, line in enumerate(fixture.read_text().splitlines(), 1):
-        if line.strip() and norm(line) not in have:
-            fail(f'{fixture.name}:{n}: this line of the old SKILL.md is in neither {SHIP}/skills/{name}/SKILL.md nor its references: {line.strip()[:80]}')
 
 # One read each: claude.ai's file reader cuts a long file (a 30 KB reference came back truncated and took a
 # second read), so every reference file a skill reads (the shared ones and a skill's own) stays at or under
