@@ -25,7 +25,7 @@ Every job runs [CleanPull's actors](https://apify.com/cleanpull) in **your own A
 
 ## Install
 
-MarketMage costs nothing to install. It works on any Claude plan, Free included; the scheduled Monday briefing needs a paid plan (Pro, Max, Ultra, Team, Enterprise).
+MarketMage costs nothing to install and works on any Claude plan (see **Which Claude plan** above).
 
 **On claude.ai or in the Claude desktop app**
 
@@ -61,7 +61,7 @@ On claude.ai or the desktop app:
 
 In Claude Code: type `/mcp`, choose **apify** and sign in to Apify.
 
-**Your first message:** just say "What can MarketMage do?" for a short welcome (it works everywhere), or ask "Can you check what allbirds.com sells and how they price it?" Asking Claude to *check* or *look up* something reads it live with MarketMage. The welcome also has a command: `/marketmage` on claude.ai, `/marketmage:marketmage` in Claude Code.
+**Your first message:** just say "What can MarketMage do?" for a short welcome, or ask "Can you check what allbirds.com sells and how they price it?" Asking Claude to *check* or *look up* something reads it live with MarketMage.
 
 Step by step, with pictures: [marketmage.io/start](https://marketmage.io/start/).
 
@@ -92,7 +92,7 @@ Step by step, with pictures: [marketmage.io/start](https://marketmage.io/start/)
 | `listing-audit` | A 0–100 score and a fix list for product pages and Amazon listings (structured data, GTIN, images, titles, bullets, A+), with a comparison against a competitor's page | "Why doesn't Google show my product with price and stars?" · "Audit my Amazon listing B0DTK7VDTH" · "How does my product page compare with my competitor's?" |
 | `watchlists` | List, read, pause, change or stop your watchlists | "What am I watching?" · "What changed in my competitor watch today?" · "Pause my rank watch and tell me what it costs" |
 
-Market scans cover Amazon, eBay, Etsy, Walmart, Target, Best Buy, Home Depot and Lowe's (Home Depot and Lowe's: up to 24 results a keyword, one-off scans only).
+Home Depot and Lowe's market scans give up to 24 results a keyword and are one-off scans only.
 
 `spy-store` also reads a store's current promotions and launches and can audit its best-selling pages; `validate` also sizes up the market (price band and seller concentration) and estimates the margin from supplier prices; `find-products` can check how crowded each idea's Amazon search is.
 
@@ -100,7 +100,7 @@ Market scans cover Amazon, eBay, Etsy, Walmart, Target, Best Buy, Home Depot and
 
 - **The connector:** the plugin adds Apify's MCP server (`https://mcp.apify.com`) with only the general tools these skills use: `call-actor` and `call-actor-task` (the ways the skills start a run, always with a spending cap; the second runs a saved watch as it is), the run and storage readers, the task and schedule tools (create, read, change or pause; no delete) and `apify-api-read` (read-only GET requests). It lists no tool per actor, because those tools can't carry a spending cap.
 - **Sign-in:** you sign in once with **Apify OAuth**, on the plugin's Connectors tab or when Claude first asks.
-- **Not connected?** In claude.ai, the desktop app or Cowork: **Customize → Plugins → MarketMage → Connectors → Connect**, click **Continue**, leave the settings as they are and click **Add**, then click **Connect** again and sign in to Apify. In Claude Code: run `/mcp` and sign in to Apify.
+- **Not connected?** Follow "Connect your Apify account, once" under [Install](#install); it works the same in Cowork.
 - **Access:** the sign-in gives the connector full access to your Apify account (Apify's OAuth scope is full API access). Technically, `call-actor` and the task and schedule tools can start or schedule any actor in the Apify Store, and `apify-api-read` can read any part of your account (runs, datasets, tasks, schedules, usage). The skills only start CleanPull's actors and read their results; read your tasks and schedules (list, settings and runs) to find the CleanPull watchlists, named `cw-…`; and create, change or pause only those, when you ask. The plugin has no delete tool: you delete a watch in the Apify Console. These limits are the skills' instructions to Claude, not a technical restriction. To see exactly what a run was given, ask Claude "show me the input": it shows the actor and the input it sent, so you can rerun it yourself.
 - **Billing:** runs are billed to your Apify account at the prices on each actor's Store page. CleanPull, the team behind MarketMage, earns the per-result price; Apify keeps its share.
   - **Runs started in the chat** get a spending cap from Apify a little above the estimate Claude gave (1.5 times it, or the estimate plus USD 0.15 when that is more, and never above a budget you set), so a job finishes instead of stopping part-way and can't cost more than that.
@@ -120,15 +120,11 @@ The sites the actors read themselves (Amazon, online stores, Google's ads librar
 
 What each actor does with a run's input is described on that actor's Store page.
 
-You need an Apify account; the free plan works. **Apify's free plan gives $5 of credit a month.** That covers, for example, a daily digest of 50 store products:
-- digest $0.005;
-- 50 items × $0.00025;
-- 50 unchanged checks × $0.0005;
-- about **$0.043 a run, or $1.30 a month**.
+**Apify's free plan gives $5 of credit a month.** That covers, for example, a daily digest of 50 store products: digest $0.005 + 50 items × $0.00025 + 50 unchanged checks × $0.0005, about **$0.043 a run, or $1.30 a month**.
 
 ## Costs
 
-Figures are at Bronze, the paid-plan price (lower on Silver and Gold). The tiers are Apify's names for its plans' Store discounts: **Free is Apify's Free plan, Bronze its Starter plan, Silver its Scale plan and Gold its Business plan.** From 7 November 2026, the per-result and per-search events for eBay, Etsy, Walmart, Target, Best Buy, Trustpilot, Meta and TikTok ads cost about twice as much on Apify's free plan; Claude quotes both prices when they differ.
+Figures are at Bronze, the paid-plan price (lower on Silver and Gold). The tiers are Apify's names for its plans' Store discounts: **Free is Apify's Free plan, Bronze its Starter plan, Silver its Scale plan and Gold its Business plan.** The per-result and per-search events for eBay, Etsy, Walmart, Target, Best Buy, Trustpilot, Meta and TikTok ads cost about twice as much on Apify's free plan; Claude quotes both prices when they differ.
 
 | Job | Typical cost |
 | --- | --- |
@@ -161,7 +157,7 @@ Figures are at Bronze, the paid-plan price (lower on Silver and Gold). The tiers
 | Listing audit | $0.005 a page |
 | Listing watch, 20 pages, weekly | about $0.06 a month |
 
-Claude gives one cost estimate and asks before any run over USD 0.05, and the monthly cost before saving a watchlist; ask any time what a run cost or will cost. The prices behind these figures are in each skill's `references/costs.md`, generated from the actors' Store pricing.
+Before saving a watchlist, Claude also gives its monthly cost; ask any time what a run cost or will cost. The prices behind these figures are in each skill's `references/costs.md`, generated from the actors' Store pricing.
 
 ## What each actor can't do
 
@@ -181,7 +177,7 @@ Honest limits, so the answers are read right:
 ## Your data and secrets
 
 - **Your situation, if you share it:** five quick bands (budget, how you fulfil, experience, channels, side income or brand) choose a lens: which facts count for you, the gates that matter to how you sell (a cold-traffic dropshipper's ad-policy and MOQ-1 checks, an FBA seller's first order), and a fit check with numbers. Answers then lead with "For you", then "For the market". The facts table and the market verdict never change with it. It stays in the chat unless you ask for a notebook, which keeps it as bands only.
-- **The notebook, only if you say yes:** a key-value store named `marketmage-notebook` in your own Apify account (one record per entry), started only when you say yes, written only by CleanPull's notebook actor (0.2): your profile as bands (never amounts) with an answer-shape preference if you pick one (no tables, plain text), the ideas checked with their verdicts and key numbers, versions tried, your decisions (with your journey stage and any stop rule you agreed) and watch links. With your yes, it also keeps your own landed cost per unit for an idea, with its currency and date; that is the one figure of yours it holds. It holds no personal data and no chat content: the actor refuses other amounts of your own money, emails, phone numbers and keys. It also keeps a small `status` record (that the notebook is on, your profile bands and answer shape, and how many entries of each kind). At the first MarketMage turn of a chat (never on a bare greeting such as "hi" or "good morning"), Claude reads that record, a tiny Apify storage read that costs nothing from MarketMage, to know whether you keep a notebook. The full notebook is read only when you've said yes in the chat, mention it or past work, paste `MarketMage notebook: on`, or that record shows it is on. You can view, download or delete it in Apify (Storage → Key-value stores) or ask Claude to.
+- **The notebook, only if you say yes:** a key-value store named `marketmage-notebook` in your own Apify account (one record per entry), started only when you say yes, written only by CleanPull's notebook actor: your profile as bands (never amounts) with an answer-shape preference if you pick one (no tables, plain text), the ideas checked with their verdicts and key numbers, versions tried, your decisions (with your journey stage and any stop rule you agreed) and watch links. With your yes, it also keeps your own landed cost per unit for an idea, with its currency and date; that is the one figure of yours it holds. It holds no personal data and no chat content: the actor refuses other amounts of your own money, emails, phone numbers and keys. It also keeps a small `status` record (that the notebook is on, your profile bands and answer shape, and how many entries of each kind). At the first MarketMage turn of a chat (never on a bare greeting such as "hi" or "good morning"), Claude reads that record, a tiny Apify storage read that costs nothing from MarketMage, to know whether you keep a notebook. The full notebook is read only when you've said yes in the chat, mention it or past work, paste `MarketMage notebook: on`, or that record shows it is on. You can view, download or delete it in Apify (Storage → Key-value stores) or ask Claude to.
 - **What's sent to Apify:** only what each job needs. That means product URLs, ASINs, barcodes, keywords, store domains, brand names, product ideas, a marketplace, and your notebook's entries if you keep one. The plugin never reads your memory or other chats.
 - **No keys are needed** beyond your Apify sign-in, and Claude never asks for one. If you paste a key, password or other secret into the chat, Claude won't use it and will suggest you replace it, since it is now in the chat history.
 - **What the results can hold:** public review text (reviewer names are off by default), Amazon brands, eBay seller usernames and Etsy shop names in market scans (a market watchlist keeps eBay sellers only as salted hashes between runs, enough to spot new sellers), and advertisers' public ad data with links to the platforms' libraries. All of it stays in your Apify account.
