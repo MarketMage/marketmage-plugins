@@ -45,7 +45,7 @@ A chat's first MarketMage job has no earlier runs to reuse: then that read is sk
 
 ## 2. Runs, cheapest first
 
-**The standard check, about USD 0.14 in the US** (USD 0.11 elsewhere, without TikTok and with Amazon's local-market reads), with a spending limit of USD 0.29 (USD 0.26 elsewhere), never said (`references/costs.md`, "Estimate and spending limit"). Say it once, as the one approval line for both rounds ("This costs about USD 0.14, occasionally a little more if I need to dig deeper to answer you", `shared/running.md`, "Before any run"), each run's cap its share of that limit, with how long it usually takes (3 to 5 minutes for the two rounds), and get a yes; then run it in two rounds, with the one-line note before the first round's calls (`shared/running.md`, "Running").
+**The standard check, about USD 0.14 in the US** (USD 0.11 elsewhere, without TikTok and with Amazon's local-market reads), with a spending limit of USD 0.29 (USD 0.26 elsewhere) (`references/costs.md`, "Estimate and spending limit"). Say it once, as the one approval line for both rounds ("This costs about USD 0.14, at most USD 0.29", `shared/running.md`, "Before any run"), each run's cap its share of that limit, with how long it usually takes (3 to 5 minutes for the two rounds), and get a yes; then run it in two rounds, with the one-line note before the first round's calls (`shared/running.md`, "Running").
 
 | Round | Question | Actor | Input | Cost on paid plans |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ A chat's first MarketMage job has no earlier runs to reuse: then that read is sk
 | Other marketplaces | the same market scan on eBay, Etsy, Walmart, Target, Best Buy, Home Depot or Lowe's | `sources` with only the new marketplaces (Amazon is already read: leave it out), `maxResults: 24`, `listingRows: false` | about USD 0.10 each; a few minutes for Walmart, eBay, Home Depot and Lowe's, up to about 12 for the others |
 | Dropship costs | AliExpress's top 3 with their product pages (one unit each, shipping to the buyer's country where charged), when round 1 didn't run the single-unit check | `cleanpull/aliexpress-scraper`, as the single-unit check (`references/validate-lenses.md`; round 1 already holds the Made-in-China offers) | about USD 0.013 more (USD 0.019 on Apify's free plan), several minutes |
 
-With every add-on and two extra marketplaces, about USD 0.48 at most.
+With every add-on and two extra marketplaces, about USD 0.48 in the worst case.
 
 The leaders' complaints read (and "The version you'd build") passes `sinceDays: 3650`: a short date window returns none of Amazon's featured reviews (`shared/known-limits.md`).
 

@@ -135,6 +135,22 @@ def tier_prices(e: dict) -> list[float]:
     return [tiered.get(t, {}).get('tieredEventPriceUsd', e.get('eventPriceUsd', 0)) for t, _ in TIERS]
 
 
+# Actors MarketMage runs with `residentialRetry: false` (shared/known-limits.md, "Sites that don't answer
+# the standard read"): their residential events never fire in a MarketMage run, so the table says so in
+# plain words instead of the Store's own title.
+NO_RESIDENTIAL_RETRY = {
+    'listing-quality-checker', 'any-store-product-monitor', 'shopify-store-scraper', 'promotions-monitor',
+    'tech-stack-detector', 'reviews-monitor', 'supplier-price-finder', 'made-in-china-scraper',
+    'barcode-price-checker', 'google-trends-scraper',
+}
+
+
+def event_title(name: str, key: str, title: str) -> str:
+    if name in NO_RESIDENTIAL_RETRY and key.startswith('residential'):
+        return 'Read through residential addresses (never in a MarketMage run: `residentialRetry` is off)'
+    return title
+
+
 def table(name: str, a: dict, as_of: datetime.datetime) -> str:
     current, future = pricing_now(a, as_of)
     events = current['pricingPerEvent']['actorChargeEvents']
@@ -153,13 +169,13 @@ def table(name: str, a: dict, as_of: datetime.datetime) -> str:
     ]
     for key, e in events.items():
         main = ' (main)' if e.get('isPrimaryEvent') else ''
-        lines.append(f'| `{key}`{main} | {e["eventTitle"]} | ' + ' | '.join(money(p) for p in tier_prices(e)) + ' |')
+        lines.append(f'| `{key}`{main} | {event_title(name, key, e["eventTitle"])} | ' + ' | '.join(money(p) for p in tier_prices(e)) + ' |')
     if future:
         date = started(future).date().isoformat()
         new = future['pricingPerEvent']['actorChargeEvents']
         for key, e in new.items():
             if key not in events:
-                lines.append(f'| `{key}` | {e["eventTitle"]} (from {date}; not charged before) | '
+                lines.append(f'| `{key}` | {event_title(name, key, e["eventTitle"])} (from {date}; not charged before) | '
                              + ' | '.join(money(p) for p in tier_prices(e)) + ' |')
         changed = [k for k in new if k in events and tier_prices(new[k]) != tier_prices(events[k])]
         gone = [k for k in events if k not in new]
@@ -217,14 +233,14 @@ def main() -> None:
             '',
             'From the actors\' Store pricing (regenerate with `scripts/sync-references.py`; CI fails when it is out of date).',
             'Estimate with the Bronze column: the paid-plan price (Silver and Gold pay less), so no paid-plan user pays more than you said.',
-            'Where the Free column differs, free-plan users pay that price: at the approval, quote its figure too, in the same line ("This costs about USD 0.09 (about USD 0.17 on Apify\'s free plan), occasionally a little more if I need to dig deeper to answer you"), so they never pay more than you said either. These prices are for that one approval line before a yes (`shared/running.md`, "Before any run"), never for cost lines elsewhere.',
+            'Where the Free column differs, free-plan users pay that price: at the approval, quote its figure too, in the same line ("This costs about USD 0.09 (about USD 0.17 on Apify\'s free plan), at most USD 0.32"), so they never pay more than you said either. These prices are for that one approval line before a yes (`shared/running.md`, "Before any run"), never for cost lines elsewhere.',
             'Every run also has a start event of $0.00005 per GB of memory.',
             '',
             '## Estimate and spending limit',
             '',
-            'The approval line gives one estimate with a soft note: "This costs about USD 0.35, occasionally a little more if I need to dig deeper to answer you." No range, no ceiling and no spending-limit figure is said (`shared/running.md`, "Before any run", items 4 to 6).',
+            'The approval line gives the estimate and the most it can cost: "This costs about USD 0.35, at most USD 0.53." The "at most" figure is the spending limit below, always said (`shared/running.md`, "Before any run", items 4 to 6).',
             '- **The estimate:** the counted worst case of what is planned (its high end), each event at its Bronze price × the count the input can return (change events included where the read repeats one this account made). Item 5\'s USD 0.25 bound for a go-ahead in the message compares the estimate, never the spending limit.',
-            '- **The spending limit (internal, never said):** max(1.5 × the estimate, the estimate + USD 0.15), from the estimate as said at the approval (the free-plan figure when higher), rounded up to the cent (said USD 0.17: limit USD 0.32); never above a budget or allowance the user gave. One run\'s `maxTotalChargeUsd` is the limit; several runs on one yes: each floored run gets its floor first (below), and the rest is split across the others in proportion to their high ends; when the floors together come to more than the limit, the limit is raised to their sum. It sits above the estimate so a job finishes instead of stopping part-way (owner\'s rule of 9 Nov 2026: a supplier read capped near its estimate stopped after 1 of 7 ideas; kept internal by the owner\'s change of 10 Nov 2026).',
+            '- **The spending limit (said as "at most"):** max(1.5 × the estimate, the estimate + USD 0.15), from the estimate as said at the approval (the free-plan figure when higher), rounded up to the cent (said USD 0.17: limit USD 0.32); never above a budget or allowance the user gave. One run\'s `maxTotalChargeUsd` is the limit; several runs on one yes: each floored run gets its floor first (below), and the rest is split across the others in proportion to their high ends; when the floors together come to more than the limit, the limit is raised to their sum. It sits above the estimate so a job finishes instead of stopping part-way (owner\'s rule of 9 Nov 2026: a supplier read capped near its estimate stopped after 1 of 7 ideas). It is said at every approval: users are told the most a run can cost them.',
             '- **Floors** (per-search reserves the actor holds before it starts; a cap under one stops a read part-way): `supplier-price-finder`, its high end + USD 0.02 per idea per Alibaba source (AliExpress is read with `aliexpress-scraper`, which reserves nothing ahead, so its cap is the formula\'s share with no floor); `marketplace-search-scanner`, its high end + USD 0.02 per keyword per service marketplace (eBay, Etsy, Walmart, Target, Best Buy, Home Depot, Lowe\'s).',
             '- **No yes needed** (estimate USD 0.05 or less): no line is said; the cap follows the same formula from the run\'s own high end.',
             '- **Watches** keep their monthly estimate and their own Max cost per run (`shared/watchlists.md`); this limit is for one-off checks.',
