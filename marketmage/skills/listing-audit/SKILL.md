@@ -25,16 +25,16 @@ A score and a fix list for product pages. Read `shared/running.md` first (costs,
 
 ## 2. Run
 
-- **Run** `cleanpull/listing-quality-checker` with `productUrls`, `competitorUrls`, `keywords`.
+- **Run** `cleanpull/listing-quality-checker` with `productUrls`, `competitorUrls`, `keywords` and always `residentialRetry: false`: a page the standard read can't open is reported as not read, never retried another way.
 - **How long:** an audit usually takes **about 3–5 minutes** (real-user test round 3: a run announced as "about a minute" took 3 min 24 s, about 5 with the leaders' read). Say so as it starts, in the estimate when there is one; never "about a minute".
-- **Cost (paid plans):** USD 0.005 per page audited (each URL is read once); USD 0.007 more for a page from a site that blocks standard addresses. Comparison rows are free; a page that can't be read is not charged.
-  - **Example:** the user's page and 2 competitors' ≈ **USD 0.015**: run it straight away, with no cost said. 20 pages ≈ USD 0.10: give the one approval line ("This costs about USD 0.10, occasionally a little more if I need to dig deeper to answer you.", `shared/running.md`, "Before any run"), get a yes, and cap the run at its spending limit, USD 0.25, never said.
+- **Cost (paid plans):** USD 0.005 per page audited (each URL is read once). Comparison rows are free; a page that can't be read is not charged.
+  - **Example:** the user's page and 2 competitors' ≈ **USD 0.015**: run it straight away, with no cost said. 20 pages ≈ USD 0.10: give the one approval line ("This costs about USD 0.10, at most USD 0.25.", `shared/running.md`, "Before any run"), get a yes, and cap the run at its spending limit, USD 0.25.
 
 ## 3. Read the results
 
 - **`audit` rows:** `fields: "recordType,url,role,pageType,title,score,grade,passed,warnings,failed,topFixes,checks,partial,notChecked"`. Each check has `id`, `label`, `status`, `weight`, `found`, `fix` and `source` (the guidance it follows).
 - **`comparison` rows** (with competitors): `scoreGap`, `behindOn` (checks where a competitor does better, with their finding and the user's fix), `aheadOn`, `summary`.
-- **`RUN_SUMMARY`:** pages that couldn't be audited, with the reason (Walmart, Target, Best Buy, REI and some brand sites block automated visitors or draw pages with scripts only).
+- **`RUN_SUMMARY`:** pages that couldn't be audited, with the reason (some sites, Walmart, Target, Best Buy and REI among them, don't answer automated reads or draw their pages with scripts only: say which pages weren't read and offer the user's own copy of the page text or a different page instead).
 
 ## 4. Explain it like an expert
 
